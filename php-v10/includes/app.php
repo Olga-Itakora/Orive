@@ -11,7 +11,7 @@ require_once __DIR__ . '/indice.php';
 require_once __DIR__ . '/categories.php';
 require_once __DIR__ . '/qr.php';
 require_once __DIR__ . '/compare.php';
-const ORIDE_VERSION = '10.1.0';
+const ORIDE_VERSION = '10.2.0';
 
 // ---------------------------------------------------------------------------
 // Configuración
@@ -47,6 +47,16 @@ function app_secret(): string
 function h(?string $s): string
 {
     return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/**
+ * Versión de un fichero de assets/ para el enlace (?v=…): cambia sola cada vez que cambia el contenido del
+ * fichero, así el navegador nunca usa una copia antigua de la hoja de estilos o del JavaScript.
+ */
+function asset_version(string $path): string
+{
+    $file = ORIDE_ROOT . '/' . $path;
+    return is_file($file) ? substr(md5_file($file), 0, 10) : ORIDE_VERSION;
 }
 
 /** Ruta base del sitio (admite instalarlo en una subcarpeta). */
@@ -436,8 +446,8 @@ function page_start(string $title, ?string $description = null): void
     echo '<!doctype html><html lang="' . lang() . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">';
     echo '<title>' . h($title === '' ? 'ORIDE · ' . t('descriptor') : $title . ' · ORIDE') . '</title><meta name="description" content="' . h($description ?? t('site_description')) . '">';
     foreach (LANGS as $code => $_) echo '<link rel="alternate" hreflang="' . $code . '" href="' . h(current_in($code)) . '">';
-    echo '<link rel="icon" href="' . u('assets/img/favicon.svg') . '" type="image/svg+xml"><link rel="stylesheet" href="' . u('assets/css/oride.css') . '?v=' . ORIDE_VERSION . '">';
-    echo '<script src="' . u('assets/js/oride.js') . '?v=' . ORIDE_VERSION . '" defer></script>';
+    echo '<link rel="icon" href="' . u('assets/img/favicon.svg') . '" type="image/svg+xml"><link rel="stylesheet" href="' . u('assets/css/oride.css') . '?v=' . asset_version('assets/css/oride.css') . '">';
+    echo '<script src="' . u('assets/js/oride.js') . '?v=' . asset_version('assets/js/oride.js') . '" defer></script>';
     echo '</head><body data-i18n="' . h(js_i18n()) . '"><a class="skip" href="#main">' . h(t('skip')) . '</a>';
     echo '<header class="site-header"><div class="container header-row"><a class="brand" href="' . u('index.php') . '" aria-label="ORIDE, ' . h(t('home')) . '">' . logo() . '</a>';
     echo '<div class="header-tools">' . lang_switch() . '<button type="button" class="btn btn-ghost menu-toggle" aria-expanded="false" aria-controls="site-nav">' . h(t('menu')) . '</button></div>';
