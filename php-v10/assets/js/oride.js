@@ -92,23 +92,27 @@
   document.addEventListener("click", function (e) {
     var btn = e.target.closest && e.target.closest("[data-download]");
     if (!btn || btn.disabled) return;
-    var box = btn.closest(".decl"), tpl = box && $("template[data-export]", box);
+    var box = btn.closest(".decl"), kind = btn.getAttribute("data-download");
+    var tpl = box && $(kind === "qr" ? "template[data-qr]" : "template[data-export]", box);
     if (!tpl) return;
     // Al leer el HTML, el navegador escribe los espacios duros como &nbsp;, que no es válido en SVG (XML).
     var svg = tpl.innerHTML.trim().replace(/&nbsp;/g, "&#160;");
     var name = box.getAttribute("data-file") || "oride";
-    if (btn.getAttribute("data-download") === "svg") {
+    if (kind === "svg") {
       downloadBlob(name + ".svg", new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + svg], { type: "image/svg+xml" }));
       return;
     }
+    // PNG: la figura al doble de tamaño; el QR, a unos 1000 px y sin suavizado (módulos nítidos)
     var img = new Image(), scale = 2;
     img.onload = function () {
       var c = document.createElement("canvas");
+      if (kind === "qr") scale = Math.max(1, Math.round(1000 / img.width));
       c.width = img.width * scale; c.height = img.height * scale;
       var ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
       ctx.scale(scale, scale);
       ctx.drawImage(img, 0, 0);
-      c.toBlob(function (b) { downloadBlob(name + ".png", b); }, "image/png");
+      c.toBlob(function (b) { downloadBlob(name + (kind === "qr" ? "-qr" : "") + ".png", b); }, "image/png");
     };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   });

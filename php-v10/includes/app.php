@@ -9,6 +9,7 @@ define('ORIDE_ROOT', dirname(__DIR__));
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/indice.php';
 require_once __DIR__ . '/categories.php';
+require_once __DIR__ . '/qr.php';
 require_once __DIR__ . '/compare.php';
 const ORIDE_VERSION = '10.1.0';
 
@@ -724,10 +725,14 @@ function decl_svg(array $v, bool $footer = false): string
     return $s . '</svg>';
 }
 
-/** La figura para la página y la versión para descargar (con el código al pie). */
-function decl_figure(array $v): string
+/**
+ * La figura para la página, la versión para descargar (con el código al pie) y, si la declaración
+ * está completa, el código QR con el enlace que la explica ($url).
+ */
+function decl_figure(array $v, string $url = ''): string
 {
-    return '<div class="fig">' . decl_svg($v) . '</div><template data-export>' . decl_svg($v, true) . '</template>';
+    return '<div class="fig">' . decl_svg($v) . '</div><template data-export>' . decl_svg($v, true) . '</template>'
+        . ($url !== '' ? '<template data-qr>' . qr_svg($url) . '</template>' : '');
 }
 
 /** Texto de la figura para lectores de pantalla y para la barra fija del móvil. */
@@ -794,12 +799,13 @@ function code_box(array $r, array $o = []): string
     $dis = $complete ? '' : ' disabled';
     $html = '<div class="decl" id="declaracion"' . ($live ? ' data-box' : '') . ' data-file="' . h($complete ? 'oride-' . strtolower($r['code']) : 'oride') . '">'
         . '<section class="decl-box" aria-labelledby="decl-title"><h2 class="sr-only" id="decl-title">' . h($v['head']) . '</h2>'
-        . '<div class="decl-figure" data-figure aria-hidden="true">' . decl_figure($v) . '</div>'
+        . '<div class="decl-figure" data-figure aria-hidden="true">' . decl_figure($v, $complete ? code_url($r['code'], $extra) : '') . '</div>'
         . '<p class="sr-only" data-figure-text' . ($live ? ' aria-live="polite"' : '') . '>' . h(decl_text($v)) . '</p></section>';
     if ($actions) {
         $html .= '<div class="decl-actions">'
             . '<button type="button" class="btn btn-secondary btn-sm" data-download="png"' . $dis . '>' . h(tr('Descargar imagen PNG', 'Download PNG image')) . '</button>'
-            . '<button type="button" class="btn btn-secondary btn-sm" data-download="svg"' . $dis . '>' . h(tr('Descargar imagen SVG', 'Download SVG image')) . '</button>';
+            . '<button type="button" class="btn btn-secondary btn-sm" data-download="svg"' . $dis . '>' . h(tr('Descargar imagen SVG', 'Download SVG image')) . '</button>'
+            . '<button type="button" class="btn btn-secondary btn-sm" data-download="qr"' . $dis . '>' . h(tr('Descargar QR', 'Download QR code')) . '</button>';
         if (!empty($o['verify'])) {
             $html .= '<a class="btn btn-primary btn-sm" data-verify' . ($complete ? ' href="' . h(u('comprobar.php?r=' . rawurlencode($r['code']))) . '"' : ' aria-disabled="true"') . '>' . h(t('cmp_title')) . '</a>';
         }

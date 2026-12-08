@@ -40,7 +40,8 @@ Rediseño del formulario y de la caja a partir de las pruebas `prototipos/prueba
 ### v10.1 (diseño de la prueba v10)
 
 - **Caja**: medidor semicircular de 0 a 100 % en seis tramos con los colores «frío a cálido» (`DECL_COLORS`), el tramo de la obra marcado con un borde y la aguja en el punto medio. La cifra principal es el punto medio redondeado (el intervalo va en la explicación). Con evidencias: «Proceso creativo documentado disponible». En los requisitos, la aguja señala el máximo del tramo permitido («hasta el 25 %»).
-- **Fuera de la caja**: descargar PNG y SVG y el código con «Copiar código» y «Copiar enlace».
+- **Fuera de la caja**: descargar PNG y SVG, **descargar QR** y el código con «Copiar código» y «Copiar enlace».
+- **Código QR** (`includes/qr.php`): generador propio, sin dependencias ni servicios externos (modo byte, corrección M, versiones 1–40, máscara de menor penalización; basado en el algoritmo de Project Nayuki, MIT). El QR enlaza a la página que explica el código (`oride.php?…`, con las versiones del índice) y se descarga como PNG de unos 1000 px. Se genera en el servidor (también en `calc.php`) solo cuando la declaración está completa.
 - **Menú**: «Lee un código» en botón secundario y el cambio de idioma como enlace (terciario).
 - **¿Qué es ORIDE?**: primero el Índice Global, con una imagen de ejemplo; el código se presenta como una forma estructurada de declarar el uso de IA pensada para sistemas automatizados.
 - **Documentación**: primero «Cómo funciona el índice»; se quita la sección de trabajo académico.
@@ -167,6 +168,7 @@ includes/taxonomy.php Tipos de obra, actividades, grados y alcance (no accesible
 includes/indice.php  Motor y configuración versionada del Índice Global ORIDE (no accesible por web)
 includes/categories.php Categorías A–F del Índice Global (no accesible por web)
 includes/compare.php Verificador ORIDE-VERIFY-1.2 (no accesible por web)
+includes/qr.php      Generador de códigos QR (no accesible por web)
 includes/builder.php Formulario compartido por crear.php e instituciones.php (no accesible por web)
 assets/              CSS, JavaScript e icono
 storage/             Secreto antispam, contador de mensajes y registro de errores (no accesible por web)

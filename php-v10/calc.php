@@ -40,7 +40,7 @@ $inst = get('mode') === 'inst';
 $v = decl_view($r, $ig, $inst);
 echo json_encode([
     'status' => $r['status'],
-    'figureHtml' => decl_figure($v),
+    'figureHtml' => decl_figure($v, $complete ? code_url($r['code'], $extra) : ''),
     'figureText' => decl_text($v),
     'code' => implode(' ', $v['lines']),
     'title' => $v['title'],

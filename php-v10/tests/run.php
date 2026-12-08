@@ -189,7 +189,7 @@ check('requisito: «Uso máximo de IA: bajo»', ($v = $view($lit(['GEN'], ['GEN'
 $box = code_box(oride_compute($lit(['GEN'], ['GEN' => '2'], ['GEN' => '4'], 'si')));
 check('descargas y copiar, fuera de la caja (que solo tiene la figura); sin desglose', !preg_match('/<section class="decl-box".*data-download.*<\/section>/s', $box) && str_contains($box, 'data-download="png"') && str_contains($box, 'data-download="svg"') && str_contains($box, 'data-copy-code="ORIDE LI-IGB-EV1' . "\n" . 'GEN24"') && str_contains($box, 'data-copy-link="') && !str_contains($box, 'Desglose'));
 check('caja: el código en letra pequeña debajo', str_contains($box, '<code data-code>LI-IGB-EV1 GEN24</code>'));
-check('caja incompleta: botones desactivados', substr_count(code_box(oride_compute(['type' => 'LI'])), ' disabled') === 4);
+check('caja incompleta: botones desactivados', substr_count(code_box(oride_compute(['type' => 'LI'])), ' disabled') === 5);
 $bd = ig_breakdown(ig_from_result($r = oride_compute($lit(['DOC', 'GEN'], ['DOC' => '4', 'GEN' => '2'], ['DOC' => '4', 'GEN' => '4'], 'si'))), $r);
 check('desglose (página del código): intervalo, punto medio, categoría, G, P, actividades y versiones', str_contains($bd, 'Intervalo estimado: 17,71–23,4 %') && str_contains($bd, 'Punto medio: 20,55 %') && str_contains($bd, 'Categoría: Bajo') && str_contains($bd, 'Generación efectiva (G)') && str_contains($bd, IG_CAT_VERSION) && str_contains($bd, 'format=json'));
 $rec = ig_record(($r = oride_compute($lit(['GEN'], ['GEN' => '2'], ['GEN' => '4']))), ig_from_result($r), []);
@@ -197,6 +197,17 @@ check('JSON: punto medio, categoría y versión', $rec['category']['category'] =
 check('ES/EN: misma letra', ig_cat_label('D', 'es')[0] === ig_cat_label('D', 'en')[0]);
 
 check('uso mínimo: «menos del 1 %» en lugar de «alrededor del 0 %»', str_contains($view($lit(['DOC'], ['DOC' => '2'], ['DOC' => '1'], 'si'))['body'], "menos del 1\u{a0}%"));
+
+echo "Código QR\n";
+$q = qr_matrix('https://oridecode.com/oride.php?LI-IGB-EV1-DOC44-GEN24&ig=1.0-experimental&igc=1.0&lang=es');
+check('QR: tamaño de una versión válida (4·v + 17)', (count($q) - 17) % 4 === 0 && count($q) === 41);
+$finder = fn(int $x0, int $y0) => $q[$y0][$x0] && $q[$y0 + 3][$x0 + 3] && !$q[$y0 + 1][$x0 + 1] && $q[$y0 + 6][$x0 + 6];
+check('QR: los tres patrones de localización', $finder(0, 0) && $finder(count($q) - 7, 0) && $finder(0, count($q) - 7) && $q[count($q) - 8][8]);
+check('QR: SVG con margen blanco y módulos nítidos', str_contains($s = qr_svg('ORIDE'), 'shape-rendering="crispEdges"') && str_contains($s, '<rect width="232" height="232" fill="#ffffff"/>'));
+check('QR: textos largos usan versiones mayores; demasiado largo → error', count(qr_matrix(str_repeat('x', 600))) > 41 && (function () { try { qr_matrix(str_repeat('x', 3000)); return false; } catch (InvalidArgumentException) { return true; } })());
+$box = code_box($r = oride_compute($lit(['GEN'], ['GEN' => '2'], ['GEN' => '4'], 'si')));
+check('declaración completa: botón «Descargar QR» y QR con el enlace del código', str_contains($box, 'data-download="qr"') && str_contains($box, '<template data-qr><svg') && qr_svg(code_url($r['code'])) === substr($box, strpos($box, '<template data-qr>') + 18, strlen(qr_svg(code_url($r['code'])))));
+check('declaración incompleta: sin QR', !str_contains(code_box(oride_compute(['type' => 'LI'])), 'data-qr>'));
 
 echo "Formulario (v10)\n";
 $_GET = ['type' => 'LI', 'ia' => 'si', 'ev' => 'si', 'u_LI_GEN' => '2', 's_LI_GEN' => '4', 'u_LI_DOC' => '0'];

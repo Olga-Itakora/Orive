@@ -84,6 +84,10 @@ const copied = async (p, sel) => { try { await p.waitForFunction(s => /Copiado|C
   const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('[data-download=svg]')]);
   await dl2.saveAs(out + '/declaracion.svg');
   ok('descarga PNG y SVG', dl1.suggestedFilename() === 'oride-li-igb-ev1-doc44-gen24.png' && dl2.suggestedFilename() === 'oride-li-igb-ev1-doc44-gen24.svg' && fs.readFileSync(out + '/declaracion.svg', 'utf8').includes('LI-IGB-EV1 DOC44-GEN24'));
+  const [dlq] = await Promise.all([page.waitForEvent('download'), page.click('[data-download=qr]')]);
+  await dlq.saveAs(out + '/qr.png');
+  const qrSize = await page.evaluate(src => new Promise(r => { const i = new Image(); i.onload = () => r(i.width); i.src = src; }), 'data:image/png;base64,' + fs.readFileSync(out + '/qr.png').toString('base64'));
+  ok('descargar QR (PNG de unos 1000 px)', dlq.suggestedFilename() === 'oride-li-igb-ev1-doc44-gen24-qr.png' && qrSize >= 900, String(qrSize));
   await page.click('[data-copy-code]');
   ok('copiar código', await copied(page, '[data-copy-code]'));
   ok('el código copiado tiene dos líneas', (await page.getAttribute('[data-copy-code]', 'data-copy-code')) === 'ORIDE LI-IGB-EV1\nDOC44-GEN24');
@@ -102,7 +106,7 @@ const copied = async (p, sel) => { try { await p.waitForFunction(s => /Copiado|C
   ok('oride.php: desglose del cálculo debajo de la caja', await page.evaluate(() => { const b = document.querySelector('.decl-box').getBoundingClientRect(), d = document.querySelector('.breakdown').getBoundingClientRect(); return d.top > b.bottom; }) && (await page.locator('.breakdown').innerText()).includes('Punto medio: 20,55 %'));
   ok('oride.php: explicación a la izquierda y declaración a la derecha', await page.evaluate(() => { const m = document.querySelector('.code-main').getBoundingClientRect(), d = document.querySelector('.code-aside').getBoundingClientRect(); return m.right <= d.left && Math.abs(m.top - d.top) < 40; }));
   ok('oride.php: actividades en tabla (Actividad, Uso, Alcance) y desglose en tabla', JSON.stringify(await page.locator('.code-main .acts-table thead th').allInnerTexts()) === '["Actividad","Uso","Alcance"]' && (await page.locator('.breakdown .acts-table tbody tr').count()) === 2);
-  ok('descargas y copiar fuera de la caja', (await page.locator('.decl-box [data-download], .decl-box [data-copy-code]').count()) === 0 && (await page.locator('.decl > .decl-actions [data-download]').count()) === 2);
+  ok('descargas y copiar fuera de la caja', (await page.locator('.decl-box [data-download], .decl-box [data-copy-code]').count()) === 0 && (await page.locator('.decl > .decl-actions [data-download]').count()) === 3);
   ok('oride.php: en el menú, «Lee un código» activo', (await page.locator('header [aria-current="page"]').innerText()) === 'Lee un código');
   await page.screenshot({ path: out + '/02-oride.png', fullPage: true });
   await page.goto(B + 'oride.php?LIT-IA1-DOC44-GEN24-V1');
